@@ -6,8 +6,7 @@ Address: No. 668 Jimei Avenue, Jimei District, Xiamen, Fujian 361021, China
 ORCID: 0009-0000-4834-2913
 
 Status: **public preprint repository**. This is the reproducibility repository for the manuscript
-"Odd covering systems have at least 28 moduli" submitted to *Discrete Mathematics* (Elsevier).
-It is made public immediately after the preprint is posted.
+"Odd covering systems have at least 28 moduli" 
 
 ## What is here
 
