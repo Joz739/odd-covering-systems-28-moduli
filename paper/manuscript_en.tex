@@ -24,7 +24,7 @@
 \ead{2611233027@stu.hqu.edu.cn}
 \ead[orcid]{https://orcid.org/0009-0000-4834-2913}
 \begin{abstract}
-An odd covering system is a covering system of the integers all of whose moduli are odd. Erd\H{o}s and Selfridge asked whether one exists whose moduli are also pairwise distinct: this is Erd\H{o}s problem 7, and it remains open. We prove that any such system has at least 28 moduli. To the best of our knowledge, this is the first explicit lower bound of this kind. The proof combines an arithmetic form of Simpson's counting inequality --- obtained from its geometric (subcube-cover) form by a base-$p$ digit encoding of $\mathbb Z/Q\mathbb Z$ --- with a finite exact check. For a minimal covering system with least common multiple $Q$ and $k$ moduli the inequality reads $k\ge 1+c(Q)$, where $c(Q)=\sum_{p\mid Q}v_p(Q)(p-1)$. It restricts a counterexample with $k\le 27$ to 21 possible values of $Q$; explicit weight functions exclude 20 of them and a weight certificate excludes the last ($Q=10395$, $k=27$). All statements are formalised in Lean 4 with Mathlib, with axiom footprint propext, Classical.choice and Quot.sound only.
+An odd covering system is a covering system of the integers all of whose moduli are odd. Erd\H{o}s and Selfridge asked whether one exists whose moduli are also pairwise distinct: this is Erd\H{o}s problem 7, and it remains open. We prove that any such system has at least 28 moduli. To the best of our knowledge, this is the first explicit lower bound for this problem. The proof uses an arithmetic form of Simpson's counting inequality, derived from its geometric (subcube-cover) form by a base-$p$ digit encoding of $\mathbb Z/Q\mathbb Z$, together with a finite exact check. For a minimal covering system with least common multiple $Q$ and $k$ moduli the inequality reads $k\ge 1+c(Q)$, where $c(Q)=\sum_{p\mid Q}v_p(Q)(p-1)$. It restricts a counterexample with $k\le 27$ to 21 possible values of $Q$; explicit weight functions exclude 20 of them and a weight certificate excludes the last ($Q=10395$, $k=27$). All statements are formalised in Lean 4 with Mathlib, with axiom footprint propext, Classical.choice and Quot.sound only.
 \end{abstract}
 \begin{keyword}
 covering systems \sep odd covering systems \sep Erd\H{o}s problem 7 \sep counting inequality \sep Lean 4 \sep formal verification
@@ -33,7 +33,7 @@ covering systems \sep odd covering systems \sep Erd\H{o}s problem 7 \sep countin
 
 \section{Introduction}
 
-A covering system of the integers is a finite collection of residue classes $a_i \pmod{m_i}$, $i\in I$, with $m_i>1$, whose union is $\mathbb Z$. Since Erd\H{o}s introduced covering systems \cite{erdos1950}, the possible structure of their moduli has been studied extensively; a survey is \cite{balister2024}. An odd covering system is one whose moduli are all odd. Whether an odd covering system with pairwise distinct moduli exists is Erd\H{o}s's problem 7 \cite{bloom7}, usually called the Erd\H{o}s--Selfridge conjecture; it is still open.
+A covering system of the integers is a finite collection of residue classes $a_i \pmod{m_i}$, $i\in I$, with $m_i>1$, whose union is $\mathbb Z$. Since Erd\H{o}s introduced covering systems \cite{erdos1950}, the structure of their moduli has been studied extensively; for a survey see \cite{balister2024}. An odd covering system is one whose moduli are all odd. Whether an odd covering system with pairwise distinct moduli exists is Erd\H{o}s's problem 7 \cite{bloom7}, usually called the Erd\H{o}s--Selfridge conjecture; it is still open.
 
 In this paper we prove a lower bound for the number of moduli of a hypothetical odd covering system. To the best of our knowledge, this is the first explicit lower bound for this question, and it shows that any counterexample to the Erd\H{o}s--Selfridge conjecture would involve at least 28 congruence classes.
 
@@ -43,11 +43,11 @@ Let $(a_i\bmod m_i)_{i\in I}$ be a covering system of $\mathbb Z$ with pairwise 
 
 Several restrictions on odd covering systems are known, but none of them bounds the number of moduli. Hough \cite{hough2015} proved that the minimum modulus is bounded. Hough and Nielsen \cite{houghnielsen2019} proved that every distinct covering system has a modulus divisible by $2$ or $3$. Balister, Bollob\'as, Morris, Sahasrabudhe and Tiba \cite{bbmst2022} proved that if an odd covering system exists then its least common multiple is divisible by $9$ or $15$, and that no odd covering system with square-free moduli exists \cite{bbmst2024}. Dai, Li, Li and Yi \cite{dai2026} strengthened the divisibility to $45\mid Q$ and showed that an odd covering system has a modulus at most $9$. Earlier work on covering systems with odd moduli, including structural restrictions and constructions with repeated moduli, is contained in \cite{bff1986,bff1987,guo2005,harrington2022,bispels2026,simpsonzeilberger1991}.
 
-The proof has two ingredients. The first is the counting inequality of Simpson \cite{simpson1985}. For an inclusion-minimal covering system with least common multiple $Q$ and $k=|I|$ it gives
+The proof has two ingredients. The first is Simpson's counting inequality \cite{simpson1985}. For an inclusion-minimal covering system with least common multiple $Q$ and $k=|I|$ it gives
 \begin{equation}\label{eq:count}
 k\ge 1+c(Q),\qquad c(Q)=\sum_{p\mid Q}v_p(Q)\,(p-1).
 \end{equation}
-We derive \eqref{eq:count} from the geometric (subcube-cover) form of Simpson's theorem as stated in \cite[Appendix A]{bbmst2022}, by a base-$p$ digit encoding of $\mathbb Z/Q\mathbb Z$; Section 3 gives the details. The second part is an exact finite check (Sections 4--6): \eqref{eq:count} and the structural conditions of Section 2 restrict a counterexample with $k\le 27$ to 21 possible values of $Q$; explicit weight functions exclude 20 of them, and the remaining case $Q=10395$, $k=27$ is excluded by a weight certificate with eight cases.
+We derive \eqref{eq:count} from the geometric (subcube-cover) form of Simpson's theorem as stated in \cite[Appendix A]{bbmst2022}, by a base-$p$ digit encoding of $\mathbb Z/Q\mathbb Z$; Section 3 gives the details. The second is an exact finite check (Sections 4--6): \eqref{eq:count} and the structural conditions of Section 2 restrict a counterexample with $k\le 27$ to 21 possible values of $Q$; explicit weight functions exclude 20 of them, and the remaining case $Q=10395$, $k=27$ is excluded by a weight certificate with eight cases.
 
 All statements in this note have been formalised in Lean 4 \cite{demoura2021} with Mathlib \cite{mathlib}. The final theorem is \texttt{odd\_covering\_card\_ge\_twenty\_eight}; its \texttt{\#print axioms} output is the standard triple propext, Classical.choice, Quot.sound. There are no \texttt{sorry} terms and no \texttt{native\_decide} in the proof chain. Section 7 describes the formalisation.
 
@@ -205,7 +205,7 @@ N & 6930 & 5544 & 5940 & 6300 & 4752 & 5040 & 5400 & 4320
 \]
 }
 
-The remaining case is $\mathrm{inc}=\{3,5,7,11\}$. Here we can also count the coprimality conditions at the primes $3$ and $5$: for $d\in\mathrm{avail}$, with $e(d)=\prod_{p\in\{3,5\},\,p\nmid d}p$, the number of $n$ in a class modulo $d$ with $w(n)=1$ is at most $\frac{10395}{d\,e(d)}\varphi(e(d))$, and a kernel computation gives
+The remaining case is $\mathrm{inc}=\{3,5,7,11\}$. Here we also count the coprimality conditions at the primes $3$ and $5$: for $d\in\mathrm{avail}$, with $e(d)=\prod_{p\in\{3,5\},\,p\nmid d}p$, the number of $n$ in a class modulo $d$ with $w(n)=1$ is at most $\frac{10395}{d\,e(d)}\varphi(e(d))$, and a kernel computation gives
 \[
 \sum_{d\in\mathrm{avail}}\frac{10395}{d\,e(d)}\varphi(e(d))=3882<4320=N.
 \]
@@ -219,7 +219,7 @@ The six files compile with Lean 4.24.0 and Mathlib 4.24.0, each with exit code 0
 
 \section{Concluding remarks}
 
-Theorem~\ref{thm:main} is a necessary condition for the existence of an odd covering system; it does not settle Erd\H{o}s's problem 7. The argument leaves $k=28$ as the first value not excluded: applying the same reductions with $|I|\le 28$ keeps the same 21 candidates and reduces everything to the case $Q=10395$, $k=28$. Whether that case can be excluded by a further weight certificate is an open question in this direction.
+Theorem~\ref{thm:main} is a necessary condition for the existence of an odd covering system; it does not settle Erd\H{o}s's problem 7. The first value not excluded by this argument is $k=28$: applying the same reductions with $|I|\le 28$ yields the same 21 candidates and leaves only the case $Q=10395$, $k=28$. Whether a further weight certificate can exclude this case remains open.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 
