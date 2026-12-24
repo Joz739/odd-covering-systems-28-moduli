@@ -10,6 +10,9 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \journal{Discrete Mathematics}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Odd covering systems have at least 28 moduli},pdfauthor={Hanwen Zhang},pdfsubject={Discrete Mathematics manuscript},pdfkeywords={covering systems; odd covering systems; Erdos problem 7; counting inequality; Lean 4; formal verification}}
+\setlength{\emergencystretch}{3em}
 
 \begin{document}
 \begin{frontmatter}
@@ -19,7 +22,6 @@
 \cortext[cor1]{Corresponding author.}
 \ead{2611233027@stu.hqu.edu.cn}
 \ead[orcid]{https://orcid.org/0009-0000-4834-2913}
-\address{Huaqiao University, No. 668 Jimei Avenue, Jimei District, Xiamen, Fujian 361021, China}
 \begin{abstract}
 An odd covering system is a covering system of the integers all of whose moduli are odd. Erd\H{o}s and Selfridge asked whether one exists whose moduli are also pairwise distinct: this is Erd\H{o}s problem 7, and it remains open. We prove that any such system has at least 28 moduli. To the best of our knowledge, this is the first explicit lower bound of this kind. The proof combines an arithmetic form of Simpson's counting inequality --- obtained from its geometric (subcube-cover) form by a base-$p$ digit encoding of $\mathbb Z/Q\mathbb Z$ --- with a finite exact check. For a minimal covering system with least common multiple $Q$ and $k$ moduli the inequality reads $k\ge 1+c(Q)$, where $c(Q)=\sum_{p\mid Q}v_p(Q)(p-1)$. It restricts a counterexample with $k\le 27$ to 21 possible values of $Q$; explicit weight functions exclude 20 of them and a weight certificate excludes the last ($Q=10395$, $k=27$). All statements are formalised in Lean 4 with Mathlib, with axiom footprint propext, Classical.choice and Quot.sound only.
 \end{abstract}
@@ -34,13 +36,13 @@ A covering system of the integers is a finite collection of residue classes $a_i
 
 In this paper we prove a lower bound for the number of moduli of a hypothetical odd covering system. To the best of our knowledge, this is the first explicit lower bound for this question, and it shows that any counterexample to the Erd\H{o}s--Selfridge conjecture would involve at least 28 congruence classes.
 
-\begin{theorem}[Theorem 1.1]\label{thm:main}
+\begin{theorem}\label{thm:main}
 Let $(a_i\bmod m_i)_{i\in I}$ be a covering system of $\mathbb Z$ with pairwise distinct odd moduli $m_i>1$. Then $|I|\ge 28$.
 \end{theorem}
 
 Several restrictions on odd covering systems are known, but none of them bounds the number of moduli. Hough \cite{hough2015} proved that the minimum modulus is bounded. Hough and Nielsen \cite{houghnielsen2019} proved that every distinct covering system has a modulus divisible by $2$ or $3$. Balister, Bollob\'as, Morris, Sahasrabudhe and Tiba \cite{bbmst2022} proved that if an odd covering system exists then its least common multiple is divisible by $9$ or $15$, and that no odd covering system with square-free moduli exists \cite{bbmst2024}. Dai, Li, Li and Yi \cite{dai2026} strengthened the divisibility to $45\mid Q$ and showed that an odd covering system has a modulus at most $9$. Earlier work on covering systems with odd moduli, including structural restrictions and constructions with repeated moduli, is contained in \cite{bff1986,bff1987,guo2005,harrington2022,bispels2026,simpsonzeilberger1991}.
 
-The proof has two parts. The first is the counting inequality of Simpson \cite{simpson1985}. For an inclusion-minimal covering system with least common multiple $Q$ and $k=|I|$ it gives
+The proof has two ingredients. The first is the counting inequality of Simpson \cite{simpson1985}. For an inclusion-minimal covering system with least common multiple $Q$ and $k=|I|$ it gives
 \begin{equation}\label{eq:count}
 k\ge 1+c(Q),\qquad c(Q)=\sum_{p\mid Q}v_p(Q)\,(p-1).
 \end{equation}
@@ -54,10 +56,10 @@ The paper is organised as follows. Section 2 fixes notation and records the elem
 
 Throughout, $(a_i\bmod m_i)_{i\in I}$ is a covering system with $m_i>1$. It is \emph{odd} if every $m_i$ is odd, and \emph{distinct} if the map $i\mapsto m_i$ is injective. It is \emph{(inclusion-)minimal} if no proper subfamily covers $\mathbb Z$. We write
 \[
-Q=\operatorname{lcm}_{i\in I}m_i,\qquad
-c(Q)=\sum_{p\mid Q}v_p(Q)(p-1),\qquad
-\tau(Q)=\#\{d:d\mid Q\},\qquad
-\omega(Q)=\#\{p:p\mid Q,\ p\text{ prime}\},
+\begin{gathered}
+Q=\operatorname{lcm}_{i\in I}m_i,\qquad c(Q)=\sum_{p\mid Q}v_p(Q)(p-1),\\
+\tau(Q)=\#\{d:d\mid Q\},\qquad \omega(Q)=\#\{p:p\mid Q,\ p\text{ prime}\},
+\end{gathered}
 \]
 and $\sigma(Q)=\sum_{d\mid Q}d$.
 
@@ -128,7 +130,7 @@ For $0\le n<Q$ and $(p,j)\in D$ let $d_{p,j}(n)=\lfloor n/p^{j-1}\rfloor\bmod p\
 
 \section{Reduction to a finite list of candidates}
 
-For Theorem~\ref{thm:main}, assume that a counterexample exists and pass to an inclusion-minimal subcover; the subcover has at most $|I|$ moduli and its least common multiple divides $Q$. We may therefore assume that $(a_i\bmod m_i)_{i\in I}$ is an inclusion-minimal distinct odd covering system and $|I|\le 27$.
+To prove Theorem~\ref{thm:main}, suppose that a counterexample exists and pass to an inclusion-minimal subcover; the subcover has at most $|I|$ moduli and its least common multiple divides $Q$. We may therefore assume that $(a_i\bmod m_i)_{i\in I}$ is an inclusion-minimal distinct odd covering system and $|I|\le 27$.
 
 By \eqref{eq:count}, $c(Q)\le 26$. By Lemma~\ref{lem:tau}, $\tau(Q)\ge |I|+1\ge c(Q)+2$; by Lemma~\ref{lem:struct}, $Q\ge 945$ and $\omega(Q)\ge 3$.
 
@@ -136,14 +138,17 @@ By \eqref{eq:count}, $c(Q)\le 26$. By Lemma~\ref{lem:tau}, $\tau(Q)\ge |I|+1\ge 
 Let $Q$ be odd and satisfy $\omega(Q)\ge 3$, $Q\ge 945$, $c(Q)\le 26$ and $\tau(Q)\ge c(Q)+2$. Then $Q$ is one of the following 21 numbers:
 \begin{equation}\label{eq:cands}
 \begin{gathered}
-2835,\ 4725,\ 6615,\ 7875,\ 8505,\ 10395,\ 11025,\ 14175,\ 19845,\ 22275,\\
-23625,\ 25515,\ 33075,\ 39375,\ 40095,\ 42525,\ 59535,\ 70875,\ 76545,\ 127575,\ 229635.
+2835,\ 4725,\ 6615,\ 7875,\ 8505,\ 10395,\ 11025,\\
+14175,\ 19845,\ 22275,\ 23625,\ 25515,\ 33075,\ 39375,\\
+40095,\ 42525,\ 59535,\ 70875,\ 76545,\ 127575,\ 229635.
 \end{gathered}
 \end{equation}
 \end{lemma}
 \begin{proof}
-The proof is a finite enumeration. For $p\mid Q$ one has $p-1\le c(Q)\le 26$, so $p\le 27$; and $v_p(Q)(p-1)\le c(Q)$, so $v_p(Q)\le 26/(p-1)$. Enumerating the exponent vectors over the primes $\le 27$ and evaluating $c$, $\tau$, $\omega$ gives exactly the list \eqref{eq:cands} (see \texttt{frontier\_enum} in Section 7).
+This is a finite enumeration. For $p\mid Q$ one has $p-1\le c(Q)\le 26$, so $p\le 27$; and $v_p(Q)(p-1)\le c(Q)$, so $v_p(Q)\le 26/(p-1)$. Enumerating the exponent vectors over the primes $\le 27$ and evaluating $c$, $\tau$, $\omega$ gives exactly the list \eqref{eq:cands} (see \texttt{frontier\_enum} in Section 7).
 \end{proof}
+
+Thus the possible values of $Q$ are among the entries of \eqref{eq:cands}.
 
 \section{The candidates other than $10395$}
 
@@ -164,7 +169,7 @@ W_3^*(Q)<2.
 Exact rational arithmetic over the divisors of $Q$; verified in Lean as \texttt{cand\_density} and \texttt{cand\_w3}.
 \end{proof}
 
-Let now $Q\ne 10395$ be an element of the candidate list and suppose $(a_i\bmod m_i)$ is a distinct odd covering system with lcm $Q$ and $|I|\le 27$. If $3$ is not a modulus, the first inequality of \eqref{eq:candineq} and Lemma~\ref{lem:density} give
+Now let $Q\ne 10395$ be an element of the candidate list and suppose $(a_i\bmod m_i)$ is a distinct odd covering system with lcm $Q$ and $|I|\le 27$. If $3$ is not a modulus, the first inequality of \eqref{eq:candineq} and Lemma~\ref{lem:density} give
 \[
 1\le\sum_i\frac1{m_i}\le \sum_{\substack{d\mid Q\\ 1<d,\ d\ne3}}\frac1d<1,
 \]
@@ -182,9 +187,14 @@ N:=\sum_{n<10395}w(n)=10395\prod_{p\in\mathrm{inc}}\Big(1-\frac1p\Big).
 \]
 Every $n<10395$ is in at least one class, so $N$ is at most the sum over $d\in s$ of the number of $n<10395$ in the class of $d$ with $w(n)=1$. For $d\in\mathrm{inc}$ this number is $0$. Every other $d\in s$ lies in
 \[
-\mathrm{avail}=\{9,15,21,27,33,35,45,55,63,77,99,105,135,165,189,231,297,315,385,495,693,945,1155,1485,2079,3465,10395\},
+\begin{gathered}
+\mathrm{avail}=\{9,15,21,27,33,35,45,55,63,77,99,\\
+105,135,165,189,231,297,315,385,495,693,945,\\
+1155,1485,2079,3465,10395\},
+\end{gathered}
 \]
 the 27 divisors of 10395 different from $3,5,7,11$. Clearly, each class modulo $d$ has at most $10395/d$ elements; hence $N\le \sum_{d\in\mathrm{avail}}10395/d=4671$. This contradicts $N>4671$ in seven of the eight possible sets $\mathrm{inc}$: the values of $N$ are
+{\small
 \[
 \begin{array}{c|cccccccc}
 \mathrm{inc} & \{3\} & \{3,5\} & \{3,7\} & \{3,11\} & \{3,5,7\} & \{3,5,11\} & \{3,7,11\} & \{3,5,7,11\}\\
@@ -192,6 +202,7 @@ the 27 divisors of 10395 different from $3,5,7,11$. Clearly, each class modulo $
 N & 6930 & 5544 & 5940 & 6300 & 4752 & 5040 & 5400 & 4320
 \end{array}
 \]
+}
 
 The remaining case is $\mathrm{inc}=\{3,5,7,11\}$. Here we can also count the coprimality conditions at the primes $3$ and $5$: for $d\in\mathrm{avail}$, with $e(d)=\prod_{p\in\{3,5\},\,p\nmid d}p$, the number of $n$ in a class modulo $d$ with $w(n)=1$ is at most $\frac{10395}{d\,e(d)}\varphi(e(d))$, and a kernel computation gives
 \[
