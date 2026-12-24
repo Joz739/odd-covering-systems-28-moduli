@@ -1,0 +1,234 @@
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\journal{Discrete Mathematics}
+
+\begin{document}
+\begin{frontmatter}
+\title{Odd covering systems have at least 28 moduli}
+\author[aff1]{Hanwen Zhang}
+\affiliation[aff1]{organization={Huaqiao University}, addressline={No. 668 Jimei Avenue, Jimei District}, city={Xiamen}, state={Fujian}, postcode={361021}, country={China}}
+\cortext[cor1]{Corresponding author.}
+\ead{2611233027@stu.hqu.edu.cn}
+\ead[orcid]{https://orcid.org/0009-0000-4834-2913}
+\address{Huaqiao University, No. 668 Jimei Avenue, Jimei District, Xiamen, Fujian 361021, China}
+\begin{abstract}
+An odd covering system is a covering system of the integers all of whose moduli are odd. Erd\H{o}s and Selfridge asked whether one exists whose moduli are also pairwise distinct: this is Erd\H{o}s problem 7, and it remains open. We prove that any such system has at least 28 moduli. To the best of our knowledge, this is the first explicit lower bound of this kind. The proof combines an arithmetic form of Simpson's counting inequality --- obtained from its geometric (subcube-cover) form by a base-$p$ digit encoding of $\mathbb Z/Q\mathbb Z$ --- with a finite exact check. For a minimal covering system with least common multiple $Q$ and $k$ moduli the inequality reads $k\ge 1+c(Q)$, where $c(Q)=\sum_{p\mid Q}v_p(Q)(p-1)$. It restricts a counterexample with $k\le 27$ to 21 possible values of $Q$; explicit weight functions exclude 20 of them and a weight certificate excludes the last ($Q=10395$, $k=27$). All statements are formalised in Lean 4 with Mathlib, with axiom footprint propext, Classical.choice and Quot.sound only.
+\end{abstract}
+\begin{keyword}
+covering systems \sep odd covering systems \sep Erd\H{o}s problem 7 \sep counting inequality \sep Lean 4 \sep formal verification
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+
+A covering system of the integers is a finite collection of residue classes $a_i \pmod{m_i}$, $i\in I$, with $m_i>1$, whose union is $\mathbb Z$. Since Erd\H{o}s introduced covering systems \cite{erdos1950}, the possible structure of their moduli has been studied extensively; a survey is \cite{balister2024}. An odd covering system is one whose moduli are all odd. Whether an odd covering system with pairwise distinct moduli exists is Erd\H{o}s's problem 7 \cite{bloom7}, usually called the Erd\H{o}s--Selfridge conjecture; it is still open.
+
+In this paper we prove a lower bound for the number of moduli of a hypothetical odd covering system. To the best of our knowledge, this is the first explicit lower bound for this question, and it shows that any counterexample to the Erd\H{o}s--Selfridge conjecture would involve at least 28 congruence classes.
+
+\begin{theorem}[Theorem 1.1]\label{thm:main}
+Let $(a_i\bmod m_i)_{i\in I}$ be a covering system of $\mathbb Z$ with pairwise distinct odd moduli $m_i>1$. Then $|I|\ge 28$.
+\end{theorem}
+
+Several restrictions on odd covering systems are known, but none of them bounds the number of moduli. Hough \cite{hough2015} proved that the minimum modulus is bounded. Hough and Nielsen \cite{houghnielsen2019} proved that every distinct covering system has a modulus divisible by $2$ or $3$. Balister, Bollob\'as, Morris, Sahasrabudhe and Tiba \cite{bbmst2022} proved that if an odd covering system exists then its least common multiple is divisible by $9$ or $15$, and that no odd covering system with square-free moduli exists \cite{bbmst2024}. Dai, Li, Li and Yi \cite{dai2026} strengthened the divisibility to $45\mid Q$ and showed that an odd covering system has a modulus at most $9$. Earlier work on covering systems with odd moduli, including structural restrictions and constructions with repeated moduli, is contained in \cite{bff1986,bff1987,guo2005,harrington2022,bispels2026,simpsonzeilberger1991}.
+
+The proof has two parts. The first is the counting inequality of Simpson \cite{simpson1985}. For an inclusion-minimal covering system with least common multiple $Q$ and $k=|I|$ it gives
+\begin{equation}\label{eq:count}
+k\ge 1+c(Q),\qquad c(Q)=\sum_{p\mid Q}v_p(Q)\,(p-1).
+\end{equation}
+We derive \eqref{eq:count} from the geometric (subcube-cover) form of Simpson's theorem as stated in \cite[Appendix A]{bbmst2022}, by a base-$p$ digit encoding of $\mathbb Z/Q\mathbb Z$; Section 3 gives the details. The second part is an exact finite check (Sections 4--6): \eqref{eq:count} and the structural conditions of Section 2 restrict a counterexample with $k\le 27$ to 21 possible values of $Q$; explicit weight functions exclude 20 of them, and the remaining case $Q=10395$, $k=27$ is excluded by a weight certificate with eight cases.
+
+All statements in this note have been formalised in Lean 4 \cite{demoura2021} with Mathlib \cite{mathlib}. The final theorem is \texttt{odd\_covering\_card\_ge\_twenty\_eight}; its \texttt{\#print axioms} output is the standard triple propext, Classical.choice, Quot.sound. There are no \texttt{sorry} terms and no \texttt{native\_decide} in the proof chain. Section 7 describes the formalisation.
+
+The paper is organised as follows. Section 2 fixes notation and records the elementary restrictions used below. Section 3 proves the counting inequality, Section 4 reduces the problem to a finite list of 21 candidates, and Section 5 eliminates all but one of them. Section 6 treats the remaining case.
+
+\section{Notation and elementary restrictions}
+
+Throughout, $(a_i\bmod m_i)_{i\in I}$ is a covering system with $m_i>1$. It is \emph{odd} if every $m_i$ is odd, and \emph{distinct} if the map $i\mapsto m_i$ is injective. It is \emph{(inclusion-)minimal} if no proper subfamily covers $\mathbb Z$. We write
+\[
+Q=\operatorname{lcm}_{i\in I}m_i,\qquad
+c(Q)=\sum_{p\mid Q}v_p(Q)(p-1),\qquad
+\tau(Q)=\#\{d:d\mid Q\},\qquad
+\omega(Q)=\#\{p:p\mid Q,\ p\text{ prime}\},
+\]
+and $\sigma(Q)=\sum_{d\mid Q}d$.
+
+\begin{lemma}[density lemma]\label{lem:density}
+If $(a_i\bmod m_i)_{i\in I}$ is a covering system with $m_i>1$, then
+\begin{equation}\label{eq:density}
+1\le \sum_{i\in I}\frac1{m_i}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+In a complete residue system modulo $Q$, the class $a_i\bmod m_i$ contributes exactly $Q/m_i$ residues. The covering condition gives $Q\le\sum_i Q/m_i$; dividing by $Q$ yields \eqref{eq:density}.
+\end{proof}
+
+\begin{lemma}[structural conditions]\label{lem:struct}
+Let $(a_i\bmod m_i)_{i\in I}$ be a distinct odd covering system. Then
+\[
+(a)\ \ 945\le Q,\qquad (b)\ \ 2Q\le\sigma(Q),\qquad (c)\ \ 3\le \omega(Q).
+\]
+\end{lemma}
+These are the standard non-deficiency and prime-factor bounds for odd covering systems; $945$ is the least odd non-deficient number. Assertion (b) follows by summing the classes over a complete residue system with multiplicity (the divisor generating function is $\sigma$); (c) follows because for odd $Q$ with at most two prime divisors one has $\sigma(Q)/Q<2$; and (a) is an explicit kernel-checked enumeration of the odd $Q<945$.
+
+\begin{lemma}[weighted residue inequality at $3$]\label{lem:w3}
+Suppose $m_{i_0}=3$. Put $a'_i=a_i-a_{i_0}$. For $r\in\{1,2\}$,
+\begin{equation}\label{eq:w3}
+1\le \sum_{i\in I}\Big(\mathbf 1_{3\mid m_i}\,\mathbf 1_{r\equiv a'_i\ (3)}\,\frac{3}{m_i}
++\mathbf 1_{3\nmid m_i}\,\frac{1}{m_i}\Big).
+\end{equation}
+Consequently, with $S=I\setminus\{i_0\}$,
+\begin{equation}\label{eq:W}
+W(S):=\sum_{\substack{x\in S\\ 3\mid x}}\frac3x+\sum_{\substack{x\in S\\ 3\nmid x}}\frac2x\ \ge\ 2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each $r$, restrict the cover to the class $r\bmod 3$ and rescale; the left side of \eqref{eq:w3} is the density inequality for the resulting system. Adding \eqref{eq:w3} for $r=1$ and $r=2$ gives \eqref{eq:W}: a modulus divisible by $3$ contributes $3/m_i$ for at most one of the two classes, and a modulus not divisible by $3$ contributes $2/m_i$.
+\end{proof}
+
+\begin{lemma}[divisor count]\label{lem:tau}
+For a distinct covering system, $\tau(Q)\ge |I|+1$. Indeed the $|I|$ distinct moduli are distinct divisors of $Q$ greater than $1$.
+\end{lemma}
+
+\section{The counting inequality}
+
+The following is the geometric form of Simpson's inequality.
+
+\begin{theorem}[Simpson; geometric form]\label{thm:geom}
+Let $S_1,\dots,S_t$ be finite sets and let $A$ be a finite family of subcubes of $S_1\times\cdots\times S_t$, a subcube being the set of points fixed on a prescribed subset of coordinates. Let $F(A)$ be the set of coordinates fixed by at least one member of $A$. If $A$ is a minimal cover, then for every $I\subsetneq F(A)$,
+\begin{equation}\label{eq:ss}
+\sum_{i\in F(A)\setminus I}(|S_i|-1)+1\le \#\{H\in A:\ H\text{ does not fix all coordinates of }I\}.
+\end{equation}
+In particular (with $I=\varnothing$), if all coordinates are in $F(A)$, then $|A|\ge 1+\sum_i(|S_i|-1)$.
+\end{theorem}
+
+We use \eqref{eq:ss}; it is Theorem A.1 of Appendix A of \cite{bbmst2022} (see also \cite[Theorem 2]{simpson1985}). The Lean development contains a self-contained proof (\texttt{simpson\_geometric}).
+
+\begin{theorem}[arithmetic form]\label{thm:bf}
+Let $(a_i\bmod m_i)_{i\in I}$ be an inclusion-minimal covering system with $m_i>1$ and $Q=\operatorname{lcm}_i m_i$. Then $|I|\ge 1+c(Q)$.
+\end{theorem}
+\begin{proof}
+Write $Q=\prod_{p\mid Q}p^{v_p(Q)}$ and let
+\[
+D=\{(p,j): p\mid Q\text{ prime},\ 1\le j\le v_p(Q)\}.
+\]
+For $0\le n<Q$ and $(p,j)\in D$ let $d_{p,j}(n)=\lfloor n/p^{j-1}\rfloor\bmod p\in\{0,\ldots,p-1\}$. By the base-$p$ expansion and the Chinese remainder theorem, $n\mapsto(d_{p,j}(n))_{(p,j)\in D}$ is a bijection from $\{0,\ldots,Q-1\}$ onto $\prod_{(p,j)\in D}\{0,\ldots,p-1\}$. A class $a\bmod m$ with $m\mid Q$ is sent to the subcube obtained by fixing, for every $p\mid m$, the coordinates $(p,j)$ with $j\le v_p(m)$ to the digits of $a$. Distinct moduli give distinct subcubes (their fixed coordinate sets differ). Thus a minimal covering system produces a minimal subcube cover of the product; all coordinates are fixed since $Q=\operatorname{lcm}m_i$. Applying \eqref{eq:ss} with $I=\varnothing$ gives
+\[
+|I|\ \ge\ 1+\sum_{(p,j)\in D}(p-1)=1+\sum_{p\mid Q}v_p(Q)(p-1)=1+c(Q). \qedhere
+\]
+\end{proof}
+
+\section{Reduction to a finite list of candidates}
+
+For Theorem~\ref{thm:main}, assume that a counterexample exists and pass to an inclusion-minimal subcover; the subcover has at most $|I|$ moduli and its least common multiple divides $Q$. We may therefore assume that $(a_i\bmod m_i)_{i\in I}$ is an inclusion-minimal distinct odd covering system and $|I|\le 27$.
+
+By \eqref{eq:count}, $c(Q)\le 26$. By Lemma~\ref{lem:tau}, $\tau(Q)\ge |I|+1\ge c(Q)+2$; by Lemma~\ref{lem:struct}, $Q\ge 945$ and $\omega(Q)\ge 3$.
+
+\begin{lemma}[finite frontier]\label{lem:frontier}
+Let $Q$ be odd and satisfy $\omega(Q)\ge 3$, $Q\ge 945$, $c(Q)\le 26$ and $\tau(Q)\ge c(Q)+2$. Then $Q$ is one of the following 21 numbers:
+\begin{equation}\label{eq:cands}
+\begin{gathered}
+2835,\ 4725,\ 6615,\ 7875,\ 8505,\ 10395,\ 11025,\ 14175,\ 19845,\ 22275,\\
+23625,\ 25515,\ 33075,\ 39375,\ 40095,\ 42525,\ 59535,\ 70875,\ 76545,\ 127575,\ 229635.
+\end{gathered}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The proof is a finite enumeration. For $p\mid Q$ one has $p-1\le c(Q)\le 26$, so $p\le 27$; and $v_p(Q)(p-1)\le c(Q)$, so $v_p(Q)\le 26/(p-1)$. Enumerating the exponent vectors over the primes $\le 27$ and evaluating $c$, $\tau$, $\omega$ gives exactly the list \eqref{eq:cands} (see \texttt{frontier\_enum} in Section 7).
+\end{proof}
+
+\section{The candidates other than $10395$}
+
+For $Q$ in \eqref{eq:cands} put
+\[
+W_3^*(Q)=\sum_{\substack{d\mid Q,\ d>1,\ d\ne3}}\Big(\frac3d\ \text{if }3\mid d,\quad \frac2d\ \text{if }3\nmid d\Big).
+\]
+
+\begin{lemma}\label{lem:cand}
+For every $Q$ in the list \eqref{eq:cands} with $Q\ne 10395$ one has
+\begin{equation}\label{eq:candineq}
+\sum_{\substack{d\mid Q\\ 1<d,\ d\ne3}}\frac1d<1
+\qquad\text{and}\qquad
+W_3^*(Q)<2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Exact rational arithmetic over the divisors of $Q$; verified in Lean as \texttt{cand\_density} and \texttt{cand\_w3}.
+\end{proof}
+
+Let now $Q\ne 10395$ be an element of the candidate list and suppose $(a_i\bmod m_i)$ is a distinct odd covering system with lcm $Q$ and $|I|\le 27$. If $3$ is not a modulus, the first inequality of \eqref{eq:candineq} and Lemma~\ref{lem:density} give
+\[
+1\le\sum_i\frac1{m_i}\le \sum_{\substack{d\mid Q\\ 1<d,\ d\ne3}}\frac1d<1,
+\]
+a contradiction. Thus $3=m_{i_0}$ for some $i_0$. Translate so that $a_{i_0}=0$ and apply Lemma~\ref{lem:w3}. With $S=I\setminus\{i_0\}$ we obtain $W(S)\ge 2$, while $W(S)\le W_3^*(Q)<2$ by the second inequality of \eqref{eq:candineq} because the $m_i$ are distinct divisors of $Q$. Contradiction.
+
+Thus no candidate other than $Q=10395$ can occur with $|I|\le 27$.
+
+\section{The last case $Q=10395$}
+
+It remains to exclude $Q=10395$. Since $c(10395)=26$, \eqref{eq:count} gives $|I|\ge 27$, so $|I|=27$ when $|I|\le 27$. Let $s$ be the set of the 27 moduli and let $T=s\cap\{5,7,11\}$ and $\mathrm{inc}=\{3\}\cup T$. Since $\sum_{d\mid 10395,\,d>1,\,d\ne3}1/d=68/77<1$, the density argument of Section 5 shows that $3\in s$. After a translation (Chinese remainder theorem) we may assume that the residue class of every $p\in\mathrm{inc}$ is $0\bmod p$.
+
+For $0\le n<10395$ put $w(n)=\prod_{p\in\mathrm{inc}}[p\nmid n]$. Then
+\[
+N:=\sum_{n<10395}w(n)=10395\prod_{p\in\mathrm{inc}}\Big(1-\frac1p\Big).
+\]
+Every $n<10395$ is in at least one class, so $N$ is at most the sum over $d\in s$ of the number of $n<10395$ in the class of $d$ with $w(n)=1$. For $d\in\mathrm{inc}$ this number is $0$. Every other $d\in s$ lies in
+\[
+\mathrm{avail}=\{9,15,21,27,33,35,45,55,63,77,99,105,135,165,189,231,297,315,385,495,693,945,1155,1485,2079,3465,10395\},
+\]
+the 27 divisors of 10395 different from $3,5,7,11$. Clearly, each class modulo $d$ has at most $10395/d$ elements; hence $N\le \sum_{d\in\mathrm{avail}}10395/d=4671$. This contradicts $N>4671$ in seven of the eight possible sets $\mathrm{inc}$: the values of $N$ are
+\[
+\begin{array}{c|cccccccc}
+\mathrm{inc} & \{3\} & \{3,5\} & \{3,7\} & \{3,11\} & \{3,5,7\} & \{3,5,11\} & \{3,7,11\} & \{3,5,7,11\}\\
+\hline
+N & 6930 & 5544 & 5940 & 6300 & 4752 & 5040 & 5400 & 4320
+\end{array}
+\]
+
+The remaining case is $\mathrm{inc}=\{3,5,7,11\}$. Here we can also count the coprimality conditions at the primes $3$ and $5$: for $d\in\mathrm{avail}$, with $e(d)=\prod_{p\in\{3,5\},\,p\nmid d}p$, the number of $n$ in a class modulo $d$ with $w(n)=1$ is at most $\frac{10395}{d\,e(d)}\varphi(e(d))$, and a kernel computation gives
+\[
+\sum_{d\in\mathrm{avail}}\frac{10395}{d\,e(d)}\varphi(e(d))=3882<4320=N.
+\]
+This contradiction closes the last case. Hence no odd covering system with at most 27 moduli exists, and Theorem~\ref{thm:main} follows.
+
+\section{Formal verification}
+
+The argument of Sections 3--6 has been formalised in Lean 4.24.0 with Mathlib 4.24.0. The formal development consists of six files: \texttt{Erdos7SimpsonGen.lean} proves the geometric form (Theorem~\ref{thm:geom}); \texttt{Erdos7BF.lean} proves its arithmetic consequence (Theorem~\ref{thm:bf}); \texttt{Erdos7Frontier.lean} contains the finite enumeration and the numerical checks of Section 5; \texttt{Erdos7FrontierCover.lean} proves the exclusion of the candidates other than 10395; \texttt{Erdos7Cert10395.lean} contains the certificate for the last case; and \texttt{Erdos7Main28.lean} assembles the proof of Theorem~\ref{thm:main}.
+
+The six files compile with Lean 4.24.0 and Mathlib 4.24.0, each with exit code 0. For the principal theorems, \texttt{\#print axioms} prints only \texttt{[propext, Classical.choice, Quot.sound]}; there is no \texttt{sorry}, no custom axiom and no \texttt{native\_decide} in the proof chain. The finite computations of Sections 4--6 are kernel reductions (\texttt{decide +kernel}). Details, including line counts and SHA-256 checksums, are recorded in \texttt{FULL\_VERIFICATION\_2026-12-23.log} in the supplementary material.
+
+\section{Concluding remarks}
+
+Theorem~\ref{thm:main} is a necessary condition for the existence of an odd covering system; it does not settle Erd\H{o}s's problem 7. The argument leaves $k=28$ as the first value not excluded: applying the same reductions with $|I|\le 28$ keeps the same 21 candidates and reduces everything to the case $Q=10395$, $k=28$. Whether that case can be excluded by a further weight certificate is an open question in this direction.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work the author(s) used an AI assistant based on large language models in order to assist with the implementation and debugging of the Lean 4 formalization and the accompanying computational scripts, to help prepare literature-search records, and to help draft and edit the manuscript. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.
+
+\section*{Declaration of competing interest}
+
+The author declares that there are no competing interests.
+
+\section*{Funding}
+
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+
+The Lean 4 source files, build logs, axiom-audit output and the scripts used for the finite checks are available in the GitHub repository at https://github.com/Joz739/odd-covering-systems-28-moduli.
+
+\section*{CRediT authorship contribution statement}
+
+Hanwen Zhang: Conceptualization, Formal analysis, Investigation, Methodology, Software, Validation, Writing -- original draft, Writing -- review \& editing.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}

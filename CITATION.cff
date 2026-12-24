@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the accompanying manuscript."
+type: software
+title: "Odd covering systems have at least 28 moduli: Lean 4 verification package"
+authors:
+  - family-names: Zhang
+    given-names: Hanwen
+    orcid: "https://orcid.org/0009-0000-4834-2913"
+    affiliation: "Huaqiao University"
+version: "1.0.0"
+date-released: "2026-12-23"
+url: "https://github.com/Joz739/odd-covering-systems-28-moduli"

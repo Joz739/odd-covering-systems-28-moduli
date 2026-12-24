@@ -1,0 +1,30 @@
+Full Lean 4 re-verification, 2026-12-23 (Asia/Shanghai)
+Toolchain: Lean 4.24.0 + Mathlib 4.24.0 (lake env lean)
+
+FILE: Erdos7SimpsonGen.lean  exit=0  sec=56.7
+'Erdos7.simpson_geometric' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+FILE: Erdos7BF.lean  exit=0  sec=20
+'Erdos7.bf_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+FILE: Erdos7Frontier.lean  exit=0  sec=28.7
+'Erdos7.frontier_enum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos7.cand_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos7.cand_w3' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+FILE: Erdos7FrontierCover.lean  exit=0  sec=20.5
+'Erdos7.no_cover_of_candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+FILE: Erdos7Cert10395.lean  exit=0  sec=28.6
+'Erdos7.no_cover_10395' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+FILE: Erdos7Main28.lean  exit=0  sec=16.7
+'Erdos7.odd_covering_card_ge_twenty_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+SHA-256:
+ Erdos7SimpsonGen.lean  4b0ad346dd89481a648ebe1bbd46993328b64e9cb68edc8ca0da5f52c4124946
+ Erdos7BF.lean  07c26fe4d2373f0c574d434dd7289b2d818e3045440845719a1363e1b9a2a127
+ Erdos7Frontier.lean  0e00cc9f040f1a91a56e979d9c769a718ea978cdce2688866ccaeb1719229024
+ Erdos7FrontierCover.lean  c7c0593f7cd0ba557531cc5970c79b364165d7643015989599f68ae941ef49fa
+ Erdos7Cert10395.lean  96869eeaae3ce6c32876b68d7cb5f25348a7eeadb3135279cc5dfea769db8502
+ Erdos7Main28.lean  4b1353528668fe37995de6db602c28d362263c05605fccae0caa076eb748d1df
